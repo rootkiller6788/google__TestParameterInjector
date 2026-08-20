@@ -298,6 +298,43 @@ public class TestParametersMethodProcessorTest {
   }
 
   @RunAsTest
+  public static class WhitespaceInCustomNameIsTrimmed extends SuccessfulTestCaseBase {
+
+    @Test
+    @TestParameters(customName = "  young   adult  ", value = "{testEnum: ONE}")
+    @TestParameters(customName = "teenager", value = "{testEnum: TWO}")
+    public void test1(TestEnum testEnum) {
+      storeTestParametersForThisTest(testEnum);
+    }
+
+    @Test
+    @TestParameters(valuesProvider = WhitespaceNameProvider.class)
+    public void test2(TestEnum testEnum) {
+      storeTestParametersForThisTest(testEnum);
+    }
+
+    @Override
+    ImmutableMap<String, String> expectedTestNameToStringifiedParameters() {
+      return ImmutableMap.<String, String>builder()
+          .put("test1[young adult]", "ONE")
+          .put("test1[teenager]", "TWO")
+          .put("test2[with whitespace]", "THREE")
+          .build();
+    }
+
+    private static final class WhitespaceNameProvider extends TestParametersValuesProvider {
+      @Override
+      protected List<TestParametersValues> provideValues(Context context) {
+        return ImmutableList.of(
+            TestParametersValues.builder()
+                .name("  with   whitespace  ")
+                .addParameter("testEnum", TestEnum.THREE)
+                .build());
+      }
+    }
+  }
+
+  @RunAsTest
   public static class ProviderWithContext extends SuccessfulTestCaseBase {
 
     @CustomAnnotation('A')

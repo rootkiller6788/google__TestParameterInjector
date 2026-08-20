@@ -227,7 +227,7 @@ public @interface TestParameters {
        * name of the resulting test will be "personIsAdult[teenager]".
        */
       public Builder name(String name) {
-        this.name = name.replaceAll("\\s+", " ");
+        this.name = name.trim().replaceAll("\\s+", " ");
         return this;
       }
 
